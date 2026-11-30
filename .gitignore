@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env*
+*.ipynb_checkpoints
+.DS_Store
+dist/
+CLAUDE.md
+.claude
+
+
