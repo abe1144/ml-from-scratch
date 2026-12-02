@@ -34,24 +34,71 @@ Shapes: `y_true`, `y_pred` are both `(n,)`.
 
 ## NumPy refresher checklist
 
-- [ ] Shapes: `(n,)` vs `(n, 1)` vs `(1, n)`, and what `reshape(-1, 1)` does
-- [ ] Broadcasting rules (align shapes from the right; 1s stretch)
-- [ ] The `(n,) - (n, 1)` trap
+- [x] Shapes: `(n,)` vs `(n, 1)` vs `(1, n)`, and what `reshape(-1, 1)` does
+- [x] Broadcasting rules (align shapes from the right; 1s stretch)
+- [x] The `(n,) - (n, 1)` trap
 - [ ] `axis=0` vs `axis=1` in `sum` / `mean`
 - [ ] `@` vs `*`
 - [ ] Vectorize instead of a Python loop
 
 ## Worked example
 
-*(Filled in during the lesson, in `playground/`.)*
+`playground/shapes.py`: `y_true = [3, 5, 7]` with shape `(3,)`,
+`y_pred = [[2.5], [5], [8]]` with shape `(3, 1)`.
+
+- True MSE by hand: (0.25 + 0 + 1) / 3 = **0.417**.
+- `y_true - y_pred` broadcasts `(3,)` -> `(1, 3)` against `(3, 1)` -> **`(3, 3)`**,
+  where `diff[i, j] = y_true[j] - y_pred[i]`. Only the diagonal holds real errors.
+- `np.mean(diff ** 2)` averages all 9 values: **0.75**, with no error raised.
+- sklearn treats 1-D input as a column `(n, 1)`, so it gets 0.417.
 
 ## Plan (Abraham writes this)
 
 - Public API (function names, arguments, return types):
+  - mean_squared_error(y_true, y_pred) -> float
+    - y_true: array of shape (n,), the real values from the data
+    - y_pred: array of shape (n,), the predictions from the model
+    - returns: the average of (y_true - y_pred)^2, as a python float
+  - accuracy(y_true, y_pred) -> float (value between 0 and 1)
+    - y_true: array of shape (n,), the real values from the data
+    - y_pred: array of shape (n,), the predictions from the model
+    - returns: the fraction of 1*(y_pred = y_true) (where the true labels match the predicted output) over the total sample. 
 - Shapes at each step:
+  - mean_squared_error:
+    - y_true, y_pred: [3, 5, 7], [2.5, 5, 8] both (n,)
+    - y_true - y_pred: [0.5, 0, -1] (n,)
+    - squared: [0.25, 0, 1] (n,)
+    - mean: 0.417 ()
+  -accuracy:
+    - y_true, y_pred: [1, 0, 1], [1, 0, 0] both (n,)
+    - y_true == y_pred: [1, 1, 0], dtype: bool (n,)
+    - mean: 0.67 ()
+
 - Input validation (what should raise, and which error?):
+  - should check if the data type is numeric otherwise raise an error includes NaN. This check is only after the data has been encoded with numerical representation. For categorical variables, categories need to be encoded somehow. TypeError -> input data should be int (after encoding).
+  - for vector inputs that are defined (n,) make it (n, 1) it should convert it before commencing operations. If doing operations between two vectors or matrices make sure the dimensionalities complies for operations
+  - different lengths should inform the user that the shape of the vectors don't match -> value error shapes don't match
+  - check types (no lists) and ensure that empty arrays such as np.array([]) does not occur as it throws a nan and you cannot do other operations such as np.mean() Raise ValueError -> Not a Number, ValueError -> Empty array. TypeError -> should be np array (no list)
+
 - Tests I will write (hand-checkable, oracle, edge cases):
+  - Hand-checkable:
+    - MSE: MSE function equals to worked examples (see above)
+    - Accuracy: Same as MSE
+    - the function for these metrics should output the same as worked examples above. Can add additional test cases to check
+  - Oracle
+    - check MSE function against MSE from sklearn.metrics 
+    - Same as accuracy
+    - results can deviate by a certain tolerance 1e-2
+  - Edge cases:
+    - Ensure that the resulting numpy vector is numeric
+    - Ensure vector shapes are normalized to be the same before operations (length test and to convert to standardized (n,1) from (n,))
+    - Check data struct type -> Assert to np.array dtype, ensure np.array length > 0
+
 
 ## Gotchas
 
-*(Added as we hit them.)*
+- **`(n,)` is not `(1, n)`.** A 1-D array has no rows or columns. Check `.ndim`.
+- **Silent broadcasting.** `(n,) - (n, 1)` gives `(n, n)`, not an error. The loss
+  looks plausible and is wrong. Guard against it with a shape check or a test.
+- **Run with `uv run`.** Plain `python` is the system Python without NumPy.:w
+
