@@ -75,24 +75,29 @@ Shapes: `y_true`, `y_pred` are both `(n,)`.
     - mean: 0.67 ()
 
 - Input validation (what should raise, and which error?):
-  - should check if the data type is numeric otherwise raise an error includes NaN. This check is only after the data has been encoded with numerical representation. For categorical variables, categories need to be encoded somehow. TypeError -> input data should be int (after encoding).
+  - should check if the data type is numeric otherwise raise an error includes NaN. This check is only after the data has been encoded with numerical representation. For categorical variables, categories need to be encoded somehow. TypeError -> input data should be numeric (float, int, bool).
   - for vector inputs that are defined (n,) make it (n, 1) it should convert it before commencing operations. If doing operations between two vectors or matrices make sure the dimensionalities complies for operations
   - different lengths should inform the user that the shape of the vectors don't match -> value error shapes don't match
-  - check types (no lists) and ensure that empty arrays such as np.array([]) does not occur as it throws a nan and you cannot do other operations such as np.mean() Raise ValueError -> Not a Number, ValueError -> Empty array. TypeError -> should be np array (no list)
+  - check types (if lists, convert to np array np.asarray()) and ensure that empty arrays such as np.array([]) does not occur as it throws a nan and you cannot do other operations such as np.mean() Raise ValueError -> Not a Number, ValueError -> Empty array. TypeError -> should be np array (no list)
 
 - Tests I will write (hand-checkable, oracle, edge cases):
   - Hand-checkable:
     - MSE: MSE function equals to worked examples (see above)
     - Accuracy: Same as MSE
     - the function for these metrics should output the same as worked examples above. Can add additional test cases to check
+    - mse([3,5,7], [[2.5], [5], [8]]) = 0.417
+    - accuracy([1, 0, 1], [1, 0, 0]) = 0.667
   - Oracle
     - check MSE function against MSE from sklearn.metrics 
     - Same as accuracy
-    - results can deviate by a certain tolerance 1e-2
+    - results can deviate by a certain tolerance 1e-7 for mse accuracy tolerance for 1e-12 (accuracy should be near equal)
+    - mse( ... ) == sklearn.metrics.mean_square_error( ... ) (where .... is the same input vectors see ex above)
+    - test with larger values e.g 100 random values rather than a simple worked example
+    - accuracy( ... ) == sklearn.metrics.accuracy_score( ... ) (again ... has the same input vectors)
   - Edge cases:
-    - Ensure that the resulting numpy vector is numeric
-    - Ensure vector shapes are normalized to be the same before operations (length test and to convert to standardized (n,1) from (n,))
     - Check data struct type -> Assert to np.array dtype, ensure np.array length > 0
+    - y_true length 3, y_pred length 4 -> raise ValueError "shape mismatch"
+    -[] -> Empty ["a", "b", "c"] -> TypeError (NaN)
 
 
 ## Gotchas

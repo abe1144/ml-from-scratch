@@ -24,3 +24,23 @@
 - Next step: fix plan review points 1-3 (numeric not float; edge cases as
   input -> outcome; oracle data + tolerance), then "check my plan", then
   write `tests/test_metrics.py` and watch it fail.
+
+## 2026-12-01, Lesson 0: Setup and NumPy refresher (in progress)
+- Built: finished the `metrics.py` plan. Plan approved: numeric dtype
+  (float/int/bool), lists converted with `np.asarray`, `(n,)` -> `(n, 1)` like
+  sklearn, `ValueError` for length mismatch and empty input, oracle on ~100
+  seeded random values, tolerance 1e-7 (MSE) and 1e-12 (accuracy).
+- Concepts that clicked: hand-checkable vs oracle tests (an oracle needs
+  varied data: a binary-only accuracy formula passes `[1,0,1]` but fails
+  multiclass); a tolerance must be smaller than the smallest real error (1e-2
+  on 100 samples hides one miscount); what green/red CI means; TDD
+  (red -> green -> refactor) and why it suits this repo.
+- Concepts still shaky (revisit): writing edge cases as one input -> one
+  exception each.
+- Interview question I could now answer: "How would you test a metric you
+  implemented from scratch?"
+- Next step: (1) in the plan, delete the leftover "TypeError -> should be np
+  array (no list)" and split the last edge-case line (empty -> ?, strings ->
+  TypeError, NaN -> ?). (2) Create `tests/test_metrics.py` with the two
+  hand-checkable tests, predict the failure, run `uv run pytest` (red).
+  Then oracle tests, edge-case tests, then implement `metrics.py`.
