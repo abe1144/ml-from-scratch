@@ -44,3 +44,29 @@
   TypeError, NaN -> ?). (2) Create `tests/test_metrics.py` with the two
   hand-checkable tests, predict the failure, run `uv run pytest` (red).
   Then oracle tests, edge-case tests, then implement `metrics.py`.
+
+## 2026-12-02, Lesson 0: Setup and NumPy refresher (in progress)
+- Built: `tests/test_metrics.py` with 2 hand-checkable tests, 2 sklearn oracle
+  tests (seeded rng, 100 values; 3-class labels for accuracy) and a
+  parametrized length-mismatch test. `src/mlfs/utils/metrics.py` holds
+  hard-coded stubs on purpose. Red as intended: 5 failed, 1 passed. Added
+  `[tool.pyright] venvPath/venv` to `pyproject.toml` so nvim resolves numpy.
+- Concepts that clicked: import the installed package (`mlfs...`, never
+  `src...`); collection ERROR vs test FAILED; a function with only `pass`
+  returns None; a `-> float` hint moves the type error to the function that
+  breaks its contract; hand-checkable tests can be fooled by hard-coded
+  returns (why oracles exist); `pytest.raises` asserts an exception instead
+  of comparing values; `@pytest.mark.parametrize` runs one test per value,
+  and functions can be passed as values.
+- Concepts still shaky (revisit): `assert_allclose(actual, desired)` order;
+  matching the plan's tolerances in code.
+- Interview question I could now answer: "How do you test that your function
+  rejects bad input?"
+- Next step: fix review points in `tests/test_metrics.py`: (1) arg order on
+  lines 18, 27, 36 -> (actual, desired); (2) `rtol=1e-12` on line 36;
+  (3) `rng.normal` instead of `rng.random` on lines 23-24. Then add the three
+  remaining parametrized edge cases ([] -> ValueError, strings -> TypeError,
+  NaN -> ValueError), predict the pass/fail count, run. Then build
+  `metrics.py` (build steps 1-10 in the conversation: asarray, dtype check
+  incl. bool, empty, NaN, reshape(-1, 1), length check, maths, float(),
+  shared `_` helper, module docstring).

@@ -78,7 +78,7 @@ Shapes: `y_true`, `y_pred` are both `(n,)`.
   - should check if the data type is numeric otherwise raise an error includes NaN. This check is only after the data has been encoded with numerical representation. For categorical variables, categories need to be encoded somehow. TypeError -> input data should be numeric (float, int, bool).
   - for vector inputs that are defined (n,) make it (n, 1) it should convert it before commencing operations. If doing operations between two vectors or matrices make sure the dimensionalities complies for operations
   - different lengths should inform the user that the shape of the vectors don't match -> value error shapes don't match
-  - check types (if lists, convert to np array np.asarray()) and ensure that empty arrays such as np.array([]) does not occur as it throws a nan and you cannot do other operations such as np.mean() Raise ValueError -> Not a Number, ValueError -> Empty array. TypeError -> should be np array (no list)
+  - check types (if lists, convert to np array np.asarray()) and ensure that empty arrays such as np.array([]) does not occur as it throws a nan and you cannot do other operations such as np.mean() Raise ValueError -> Not a Number, ValueError -> Empty array. 
 
 - Tests I will write (hand-checkable, oracle, edge cases):
   - Hand-checkable:
@@ -97,8 +97,9 @@ Shapes: `y_true`, `y_pred` are both `(n,)`.
   - Edge cases:
     - Check data struct type -> Assert to np.array dtype, ensure np.array length > 0
     - y_true length 3, y_pred length 4 -> raise ValueError "shape mismatch"
-    -[] -> Empty ["a", "b", "c"] -> TypeError (NaN)
-
+    - [] -> raises ValueError
+    - ["a", "b", "c"] -> raises TypeError (NaN)
+    - \[1.0, np.nan\] -> raises ValueError
 
 ## Gotchas
 
@@ -107,3 +108,22 @@ Shapes: `y_true`, `y_pred` are both `(n,)`.
   looks plausible and is wrong. Guard against it with a shape check or a test.
 - **Run with `uv run`.** Plain `python` is the system Python without NumPy.:w
 
+
+## Build steps for `metrics.py` (from the plan)
+
+Input checks, shared by both functions (a private `_` helper):
+1. `np.asarray` both inputs (lists allowed).
+2. Numeric dtype, else `TypeError`. Check what `np.issubdtype(..., np.number)`
+   says about **bool** arrays before trusting it.
+3. Empty, else `ValueError`.
+4. NaN, else `ValueError`. (Order: dtype check before `np.isnan`. Why?)
+5. `reshape(-1, 1)` so `(n,)` and `(n, 1)` agree.
+6. `.shape[0]` must match, else `ValueError` with both shapes in the message.
+
+Maths:
+7. MSE: mean of squared differences. Accuracy: mean of `==`.
+8. Return `float(...)`.
+
+Tidy:
+9. Shared helper for steps 1-6.
+10. Module docstring with the formulas and shapes.

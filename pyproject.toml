@@ -31,3 +31,9 @@ target-version = "py312"
 # E/F: pycodestyle + pyflakes basics, I: import sorting, UP: modern syntax,
 # B: likely bugs, NPY: NumPy-specific checks (e.g. legacy np.random calls).
 select = ["E", "F", "I", "UP", "B", "NPY"]
+
+[tool.pyright]
+# Point the editor's type checker (pyright in Neovim) at this project's uv venv,
+# so it can resolve numpy, sklearn and mlfs. Without this it uses the system Python.
+venvPath = "."
+venv = ".venv"
