@@ -10,7 +10,7 @@
 - Concepts that clicked: `uv sync` vs `uv run` vs plain `python`; `uv init --lib`
   vs app; `(n,)` vs `(n, 1)`; broadcasting rule (align right, pad 1s left,
   stretch 1s); `(n,) - (n, 1)` silently gives `(n, n)` with
-  `diff[i, j] = y_true[j] - y_pred[i]`, wrong MSE 0.75 vs true 0.417;
+  `diff[i, j] = y_true[j] - y_pred[i]`, wrong MSE 7.75 vs true 0.417;
   public API = how a user calls the function; accuracy = fraction of exact
   label matches.
 - Concepts still shaky (revisit): values vs shapes (first wrote values when
@@ -70,3 +70,22 @@
   `metrics.py` (build steps 1-10 in the conversation: asarray, dtype check
   incl. bool, empty, NaN, reshape(-1, 1), length check, maths, float(),
   shared `_` helper, module docstring).
+
+## 2026-12-03, Lesson 0: Setup and NumPy refresher (in progress)
+- Built: review fixes in `tests/test_metrics.py` (actual/desired order,
+  `rtol=1e-12`, `rng.normal`); 3 more parametrized edge-case tests (empty,
+  strings, NaN): 12 tests total. Started `metrics.py`: `np.array` + numeric
+  dtype check + MSE maths. 3 passed, 9 failed.
+- Concepts that clicked: `default_rng` returns a Generator, its methods are
+  `rng.normal` etc. (legacy `np.random.normal` is different); one thing wrong
+  per edge-case test (empty test had a hidden length mismatch); bool is not
+  under `np.number` in NumPy's dtype tree. Decided: disallow bool labels.
+- Concepts still shaky (revisit): a test can pass for the wrong reason
+  (length test passes from NumPy's own broadcasting ValueError; fix with
+  `pytest.raises(..., match=...)`).
+- Interview question I could now answer: "Is bool a numeric dtype in NumPy?"
+- Next step: in `metrics.py`: `== False` -> `not` (ruff E712, would fail CI),
+  drop `else` after `raise`, `np.array` -> `np.asarray` (why?), then build
+  steps 3-6 (empty, NaN, reshape(-1, 1), length check). The hand-checkable
+  MSE test fails with 7.75 until the reshape. Add bool -> TypeError test and
+  `match=` on edge-case tests.

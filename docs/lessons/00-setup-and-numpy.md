@@ -49,7 +49,7 @@ Shapes: `y_true`, `y_pred` are both `(n,)`.
 - True MSE by hand: (0.25 + 0 + 1) / 3 = **0.417**.
 - `y_true - y_pred` broadcasts `(3,)` -> `(1, 3)` against `(3, 1)` -> **`(3, 3)`**,
   where `diff[i, j] = y_true[j] - y_pred[i]`. Only the diagonal holds real errors.
-- `np.mean(diff ** 2)` averages all 9 values: **0.75**, with no error raised.
+- `np.mean(diff ** 2)` averages all 9 values: **7.75**, with no error raised.
 - sklearn treats 1-D input as a column `(n, 1)`, so it gets 0.417.
 
 ## Plan (Abraham writes this)
@@ -75,7 +75,7 @@ Shapes: `y_true`, `y_pred` are both `(n,)`.
     - mean: 0.67 ()
 
 - Input validation (what should raise, and which error?):
-  - should check if the data type is numeric otherwise raise an error includes NaN. This check is only after the data has been encoded with numerical representation. For categorical variables, categories need to be encoded somehow. TypeError -> input data should be numeric (float, int, bool).
+  - should check if the data type is numeric otherwise raise an error includes NaN. This check is only after the data has been encoded with numerical representation. For categorical variables, categories need to be encoded somehow. TypeError -> input data should be numeric (float, int).
   - for vector inputs that are defined (n,) make it (n, 1) it should convert it before commencing operations. If doing operations between two vectors or matrices make sure the dimensionalities complies for operations
   - different lengths should inform the user that the shape of the vectors don't match -> value error shapes don't match
   - check types (if lists, convert to np array np.asarray()) and ensure that empty arrays such as np.array([]) does not occur as it throws a nan and you cannot do other operations such as np.mean() Raise ValueError -> Not a Number, ValueError -> Empty array. 

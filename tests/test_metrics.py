@@ -15,16 +15,16 @@ def test_mse_hand_checkable():
 def test_accuracy_checkable():
     accuracy_expected = 2 / 3
     accuracy_actual = accuracy([1, 0, 1], [1, 0, 0])
-    np.testing.assert_allclose(accuracy_expected, accuracy_actual)
+    np.testing.assert_allclose(accuracy_actual, accuracy_expected)
 
 
 def test_mse_matches_sklearn():
     rng = np.random.default_rng(0)
-    y_true = rng.random(size=100)
-    y_pred = rng.random(size=100)
+    y_true = rng.normal(size=100)
+    y_pred = rng.normal(size=100)
     mse_expected = mse(y_true, y_pred)
     mse_actual = mean_squared_error(y_true, y_pred)
-    np.testing.assert_allclose(mse_expected, mse_actual)
+    np.testing.assert_allclose(mse_actual, mse_expected)
 
 
 def test_accuracy_matches_sklearn():
@@ -33,13 +33,37 @@ def test_accuracy_matches_sklearn():
     y_pred = rng.integers(3, size=100)
     accuracy_expected = accuracy_score(y_true, y_pred)
     accuracy_actual = accuracy(y_true, y_pred)
-    np.testing.assert_allclose(accuracy_expected, accuracy_actual)
+    np.testing.assert_allclose(accuracy_actual, accuracy_expected, rtol=1e-12)
 
 
 @pytest.mark.parametrize("func", [mean_squared_error, accuracy])
 def test_length_mismatch(func):
     rng = np.random.default_rng(0)
-    y_true = rng.random(size=3)
-    y_pred = rng.random(size=4)
+    y_true = rng.normal(size=3)
+    y_pred = rng.normal(size=4)
+    with pytest.raises(ValueError):
+        func(y_true, y_pred)
+
+
+@pytest.mark.parametrize("func", [mean_squared_error, accuracy])
+def test_empty_input(func):
+    y_true = []
+    y_pred = []
+    with pytest.raises(ValueError):
+        func(y_true, y_pred)
+
+
+@pytest.mark.parametrize("func", [mean_squared_error, accuracy])
+def test_non_numeric_labels(func):
+    y_true = ["a", "b", "c"]
+    y_pred = ["a", "b", "c"]
+    with pytest.raises(TypeError):
+        func(y_true, y_pred)
+
+
+@pytest.mark.parametrize("func", [mean_squared_error, accuracy])
+def test_nan(func):
+    y_true = [1.0, np.nan]
+    y_pred = [1.0, 2.0]
     with pytest.raises(ValueError):
         func(y_true, y_pred)
