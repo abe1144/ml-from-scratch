@@ -23,9 +23,12 @@ def _check_inputs(y_true, y_pred) -> tuple[np.ndarray, np.ndarray]:
     ):
         raise TypeError("One or more data elements contains non-numeric inputs")
 
-    # empty input
     if y_pred.size == 0 or y_true.size == 0:
         raise ValueError("One or more input vectors are empty")
+
+    for name, a in (("y_true", y_true), ("y_pred", y_pred)):
+        if not (a.ndim == 1 or (a.ndim == 2 and a.shape[1] == 1)):
+            raise ValueError(f"{name} has more than 1 column or is a scalar")
 
     if np.isnan(y_true).any() or np.isnan(y_pred).any():
         raise ValueError("One or more data elements contains non-valid inputs")

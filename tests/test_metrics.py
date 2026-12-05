@@ -75,3 +75,11 @@ def test_bool(func):
     y_pred = [False, False, False]
     with pytest.raises(TypeError, match="non-numeric inputs"):
         func(y_true, y_pred)
+
+
+@pytest.mark.parametrize("func", [mean_squared_error, accuracy])
+def test_ndim(func):
+    y_true = np.array([[1, 1], [2, 2]])
+    y_pred = np.array([1, 1, 1, 1])
+    with pytest.raises(ValueError, match="1 column"):
+        func(y_true, y_pred)
