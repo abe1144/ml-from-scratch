@@ -89,3 +89,25 @@
   steps 3-6 (empty, NaN, reshape(-1, 1), length check). The hand-checkable
   MSE test fails with 7.75 until the reshape. Add bool -> TypeError test and
   `match=` on edge-case tests.
+
+## 2026-12-04, Lesson 0: Setup and NumPy refresher (in progress)
+- Built: `metrics.py` with a private `_check_inputs` helper (asarray, numeric
+  dtype -> TypeError, empty / NaN / length mismatch -> ValueError,
+  reshape(-1, 1)) used by `mean_squared_error` and `accuracy`, both returning
+  Python floats. All 12 tests pass, ruff clean. First full green.
+- Concepts that clicked: `np.asarray` returns the same array (no copy),
+  `np.array` copies; `if arr:` on a multi-element array is ambiguous, use
+  `.any()` / `.all()`; built-in `any(arr)` is a Python loop, `arr.any()` is
+  vectorized; returning a tuple and unpacking it; refactor with tests as a
+  safety net; mean of a boolean array = fraction True (True=1, False=0).
+- Concepts still shaky (revisit): tests passing for the wrong reason (NaN
+  test passed via the "ambiguous truth value" ValueError) -> use `match=`.
+- Interview question I could now answer: "Why does np.mean(y_true == y_pred)
+  give accuracy?"
+- Next step: (1) polish `metrics.py`: line 47 -> one `np.mean(...)` and rename
+  the local `accuracy` variable; `len` -> `.size` on line 15 (try
+  `mean_squared_error(5, 3)`); drop "# call the check helper" comments and
+  blank lines after `def`. (2) Bool -> TypeError test (predict pass/fail
+  first). (3) `match=` on edge-case tests. (4) Module docstring with formulas
+  and shapes. (5) Commit, push, green CI. (6) "review" + 3 explain-back
+  questions, then wrap up Lesson 0.
