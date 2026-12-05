@@ -37,9 +37,9 @@ Shapes: `y_true`, `y_pred` are both `(n,)`.
 - [x] Shapes: `(n,)` vs `(n, 1)` vs `(1, n)`, and what `reshape(-1, 1)` does
 - [x] Broadcasting rules (align shapes from the right; 1s stretch)
 - [x] The `(n,) - (n, 1)` trap
-- [ ] `axis=0` vs `axis=1` in `sum` / `mean`
-- [ ] `@` vs `*`
-- [ ] Vectorize instead of a Python loop
+- [ ] `axis=0` vs `axis=1` in `sum` / `mean` (moved to Lesson 1)
+- [ ] `@` vs `*` (moved to Lesson 1)
+- [x] Vectorize instead of a Python loop (`arr.any()`, not `any(arr)`)
 
 ## Worked example
 
@@ -127,3 +127,31 @@ Maths:
 Tidy:
 9. Shared helper for steps 1-6.
 10. Module docstring with the formulas and shapes.
+- **`.any()` asks about values, not dtype.** `np.array([3, 5, 7]).any()` is True
+  (some element is non-zero). Use `np.issubdtype(arr.dtype, ...)` for types.
+- **bool is not `np.number`.** NumPy's dtype tree has bool on its own branch.
+- **`any(arr)` vs `arr.any()`.** The built-in is a Python loop and breaks on 2-D
+  arrays; the method is vectorized.
+- **`if arr:` on a multi-element array** raises "truth value is ambiguous". Use
+  `.any()` or `.all()`.
+- **`ndim` counts dimensions, not their size.** `(5, 1)` and `(5, 2)` are both 2-D.
+  Single column = `ndim == 1 or (ndim == 2 and shape[1] == 1)`.
+- **Short-circuit.** `and` stops at the first False, `or` at the first True, so
+  `ndim == 2 and shape[1] == 1` never indexes a 1-D shape.
+- **Write the valid condition, then `not` it.** Flipping each `==` to `!=` by hand
+  is wrong (De Morgan: `not (A or B)` = `not A and not B`).
+- **Tests can pass for the wrong reason.** NumPy's own `ValueError` satisfied
+  `pytest.raises(ValueError)`. Add `match=` with a word from your own message.
+- **Tolerance < smallest real error.** One miscount in 100 samples is 0.01, so
+  `rtol=1e-2` hides it. Smaller tolerance = tighter test.
+- **`assert_allclose(actual, desired)`.** Swapped arguments mislabel failures.
+
+## Interview answer: implement and test MSE
+
+1. Contract: two arrays of length n -> a float.
+2. Core: `np.mean((y_true - y_pred) ** 2)`.
+3. Pitfall: `(n,) - (n, 1)` broadcasts to `(n, n)`, a plausible wrong number with
+   no error. Normalize shapes.
+4. Validation: numeric, no NaN, not empty, each `(n,)` or `(n, 1)`, same length.
+5. Tests: hand-checkable case, sklearn oracle with a justified `rtol`, one
+   `pytest.raises(..., match=...)` test per rule.

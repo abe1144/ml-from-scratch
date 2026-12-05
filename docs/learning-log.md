@@ -111,3 +111,22 @@
   first). (3) `match=` on edge-case tests. (4) Module docstring with formulas
   and shapes. (5) Commit, push, green CI. (6) "review" + 3 explain-back
   questions, then wrap up Lesson 0.
+
+## 2026-12-05, Lesson 0: Setup and NumPy refresher (DONE)
+- Built: final `metrics.py`: per-input shape rule (`(n,)` or `(n, 1)`,
+  scalars and multi-column rejected), clear error messages, module docstring.
+  16 tests (hand-checkable, sklearn oracle, 7 parametrized edge cases with
+  `match=`), ruff clean, CI green on `main`. Review done; explain-back 3/3.
+- Concepts that clicked: `.any()` asks about values, not dtype; `ndim` counts
+  dimensions, not their size; `and`/`or` short-circuit (`ndim == 2 and
+  shape[1] == 1` is safe); write the *valid* condition and use `not` instead of
+  flipping each piece (De Morgan); tolerance must be smaller than the smallest
+  real error; equal-length check vs per-input shape check are different rules.
+- Concepts still shaky (revisit): naming the concrete pitfall in interview
+  answers (lead with the one-line formula, then "(n,) - (n, 1) broadcasts to
+  (n, n)"); "tighter" = smaller tolerance.
+- Interview question I could now answer: "Implement and test MSE in NumPy."
+  (contract -> one-liner -> broadcasting pitfall -> validation -> 3 test kinds)
+- Next step: Lesson 1, linear regression. Start with "start lesson 1". Open
+  items from Lesson 0 review (optional): `ArrayLike` type hints and one-line
+  docstrings on public functions; "non-valid inputs" message -> say NaN.
