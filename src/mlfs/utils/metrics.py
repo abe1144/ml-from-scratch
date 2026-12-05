@@ -1,3 +1,15 @@
+"""
+Regression and classification metrics, implemented in NumPy
+
+Formulas:
+    MSE = (1/n) * Σ_i (y_i − ŷ_i)²          -> scalar
+    accuracy = (1/n) * Σ_i 1[y_i == ŷ_i]    -> scalar in [0, 1]
+
+Input Rules: Both y_true and y_pred should be the same length either: (n,) or (n,1),
+both containing numeric elements (no bool) as defined in np.number,
+no NaN, and not empty.
+"""
+
 import numpy as np
 
 
@@ -9,19 +21,17 @@ def _check_inputs(y_true, y_pred) -> tuple[np.ndarray, np.ndarray]:
     if not np.issubdtype(y_true.dtype, np.number) or not np.issubdtype(
         y_pred.dtype, np.number
     ):
-        raise TypeError("The data type of the input vectors do not belong to nums")
+        raise TypeError("One or more data elements contains non-numeric inputs")
 
     # empty input
-    if len(y_pred) == 0 or len(y_true) == 0:
+    if y_pred.size == 0 or y_true.size == 0:
         raise ValueError("One or more input vectors are empty")
 
     if np.isnan(y_true).any() or np.isnan(y_pred).any():
-        raise ValueError("Input data is not a number")
+        raise ValueError("One or more data elements contains non-valid inputs")
 
-    if y_true.shape[0] != y_pred.shape[0]:
-        raise ValueError(
-            f"y_true shape: {y_true.shape} does not match y_pred shape: {y_pred.shape}"
-        )
+    if y_true.size != y_pred.size:
+        raise ValueError(f"y_true has {y_true.size} values, y_pred has {y_pred.size}")
 
     y_true = y_true.reshape(-1, 1)
     y_pred = y_pred.reshape(-1, 1)
@@ -30,20 +40,13 @@ def _check_inputs(y_true, y_pred) -> tuple[np.ndarray, np.ndarray]:
 
 
 def mean_squared_error(y_true, y_pred) -> float:
-
-    # call the check helper
     y_true, y_pred = _check_inputs(y_true, y_pred)
-
     diff = y_true - y_pred
     mse = np.mean(diff**2)
     return float(mse)
 
 
 def accuracy(y_true, y_pred) -> float:
-
-    # call the check helper
     y_true, y_pred = _check_inputs(y_true, y_pred)
-
-    accuracy = np.mean(y_true == y_pred)
-
-    return float(accuracy)
+    accuracy_score = np.mean(y_true == y_pred)
+    return float(accuracy_score)

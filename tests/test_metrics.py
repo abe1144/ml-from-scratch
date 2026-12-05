@@ -41,7 +41,7 @@ def test_length_mismatch(func):
     rng = np.random.default_rng(0)
     y_true = rng.normal(size=3)
     y_pred = rng.normal(size=4)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="values"):
         func(y_true, y_pred)
 
 
@@ -49,7 +49,7 @@ def test_length_mismatch(func):
 def test_empty_input(func):
     y_true = []
     y_pred = []
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="empty"):
         func(y_true, y_pred)
 
 
@@ -57,7 +57,7 @@ def test_empty_input(func):
 def test_non_numeric_labels(func):
     y_true = ["a", "b", "c"]
     y_pred = ["a", "b", "c"]
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match="non-numeric inputs"):
         func(y_true, y_pred)
 
 
@@ -65,5 +65,13 @@ def test_non_numeric_labels(func):
 def test_nan(func):
     y_true = [1.0, np.nan]
     y_pred = [1.0, 2.0]
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="non-valid inputs"):
+        func(y_true, y_pred)
+
+
+@pytest.mark.parametrize("func", [mean_squared_error, accuracy])
+def test_bool(func):
+    y_true = [False, True, True]
+    y_pred = [False, False, False]
+    with pytest.raises(TypeError, match="non-numeric inputs"):
         func(y_true, y_pred)
