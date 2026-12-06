@@ -130,3 +130,28 @@
 - Next step: Lesson 1, linear regression. Start with "start lesson 1". Open
   items from Lesson 0 review (optional): `ArrayLike` type hints and one-line
   docstrings on public functions; "non-valid inputs" message -> say NaN.
+
+## 2026-12-05, Lesson 1: Linear regression (in progress)
+- Built: lesson notes `docs/lessons/01-linear-regression.md`: model, loss,
+  gradient, normal equation and GD update derived with shapes; worked example
+  by hand and in `playground/linreg_by_hand.py` (closed form gives [0, 2]; one
+  GD step: grad_w = -56/3, grad_b = -8, w = 28/15, b = 0.8, loss 18.67 -> 0.296).
+  Plan approved.
+- Concepts that clicked: `@` needs matching inner dims; `w` is `(m,)` so
+  `X @ w` is `(n,)` like `y`; `axis=0` collapses rows; Σ over features vanishes
+  when differentiating w.r.t. one weight, Σ over samples stays;
+  `∂L/∂w = (2/n) X.T @ r`, `∂L/∂b = 2 mean(r)`; bias trick `X_b = [1 | X]`;
+  normal equation; singular `X_bᵀX_b` with collinear columns, prefer
+  `lstsq`/`solve` over `inv`; gradient points uphill, minus sign steps downhill
+  on both sides; MSE for linear models is convex; parameters can move away
+  individually while the loss still drops; feature scale drives gradient size,
+  so standardize before GD.
+- Concepts still shaky (revisit): samples vs features indices (`w = [2, 2, 2]`,
+  `x_i` vs `X_ij`); building `X_b` (column, not row).
+- Interview question I could now answer: "Derive the gradient of MSE for linear
+  regression and explain the update rule."
+- Next step: Lesson step 5, tests first. Create `src/mlfs/supervised/__init__.py`,
+  a stub `linear_regression.py`, and `tests/test_linear_regression.py` with the
+  two hand-checkable tests (closed form coef_≈[2], intercept_≈0; GD lr=0.1,
+  n_iters=1 -> coef_≈[28/15], intercept_≈0.8). Predict the failure, run.
+  Heads-up: rtol vs atol for values near 0 (intercept).
